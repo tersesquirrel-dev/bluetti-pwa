@@ -1,6 +1,6 @@
 ---
 phase: climbing
-progress: 22/30
+progress: 23/31
 name: "Bluetti PWA"
 task: "Port Bluetti Monitor for Android to a PWA"
 slug: bluetti-pwa
@@ -55,6 +55,7 @@ Why: the app is a faithful, installable, offline-capable port that keeps its lic
 - [ ] ISC-3: The manifest is valid with 192 and 512 px icons, and the service worker caches the app shell for offline loads.
 - [x] ISC-4: LICENSE (GPL-2.0) and NOTICE ship in the repo, and the Licenses screen shows both.
 - [x] ISC-5: Anti: the built bundle contains no fetch or XHR to any other origin.
+- [x] ISC-31: Every push to master runs the tests, builds, and deploys to https://tersesquirrel-dev.github.io/bluetti-pwa/ (HTTP redirects to HTTPS).
 
 ### F1 · Protocol
 Why: the station speaks exactly what the Android app speaks, byte for byte.
@@ -109,6 +110,7 @@ Reach: / → button "Settings"
 | ISC-3 | bun-test | manifest and sw shell | pass | bun test test/pwa.test.ts |
 | ISC-4 | bash | license files and screen | exit 0 | test -f LICENSE && test -f NOTICE && rg -q "Open-source licenses" src |
 | ISC-5 | bun-test | no foreign origins in bundle | pass | bun test test/pwa.test.ts |
+| ISC-31 | bash | live site over https | exit 0 | curl -sf -o /dev/null https://tersesquirrel-dev.github.io/bluetti-pwa/ && curl -sI http://tersesquirrel-dev.github.io/bluetti-pwa/ \| grep -q "301" |
 | ISC-6 | bun-test | frames | pass | bun test test/core.test.ts |
 | ISC-7 | bun-test | challenge vectors | pass | bun test test/encryption.test.ts |
 | ISC-8 | bun-test | AES vectors | pass | bun test test/encryption.test.ts |
@@ -153,8 +155,8 @@ surface: web
 - 2026-12-13: A `#demo` simulated station is added (not in Android) so the app can be seen and tested without hardware.
 - 2026-12-13: Demo mode moved from `#demo` to `?demo`, since the hash routes screens (`?demo#settings`). It runs the real client and monitor through the full encrypted handshake against FakeStation.
 - 2026-12-13: Fonts fall back to the system sans where Roboto is missing; on this box the long title ellipsizes ("Bluetti Elite 200 …"), on Android Chrome Roboto fits it like the Android app.
+- 2026-12-13: Repo made public and served on GitHub Pages over HTTPS, at the principal's request ("make the repo public and setup a github pages with https").
 
 ## Status
 
 - 2026-12-13: 22/30 proven by `bun test` (26 pass) and screenshots in `evidence/`. Open: offline load in a real browser (3), connect backoff test (17), chart range/touch (20), AC mode row (21), off-confirm dialog (22), ⋮ menu (24), acceptance against the Android screenshots by a fresh reviewer (25), a register read rendered (29), and a real station over Web Bluetooth.
-- 2026-12-13: Repo made public and served on GitHub Pages over HTTPS, at the principal's request ("make the repo public and setup a github pages with https").
