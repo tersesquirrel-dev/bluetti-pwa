@@ -36,7 +36,7 @@ The Android app (`TerseSquirrel/bluetti-android`, GPL-2.0-or-later) is the refer
 
 - Background monitoring, the persistent notification and its Refresh/Stop actions (greyed out, not built).
 - iOS support (no Web Bluetooth in any iPhone browser).
-- Hosting or publishing: the repo stays private until the principal says otherwise.
+- Hosting anywhere but GitHub Pages.
 
 ## Constraints
 
@@ -157,3 +157,4 @@ surface: web
 ## Status
 
 - 2026-12-13: 22/30 proven by `bun test` (26 pass) and screenshots in `evidence/`. Open: offline load in a real browser (3), connect backoff test (17), chart range/touch (20), AC mode row (21), off-confirm dialog (22), ⋮ menu (24), acceptance against the Android screenshots by a fresh reviewer (25), a register read rendered (29), and a real station over Web Bluetooth.
+- 2026-12-13: Repo made public and served on GitHub Pages over HTTPS, at the principal's request ("make the repo public and setup a github pages with https").
