@@ -1,6 +1,6 @@
 ---
 phase: climbing
-progress: 0/30
+progress: 22/30
 name: "Bluetti PWA"
 task: "Port Bluetti Monitor for Android to a PWA"
 slug: bluetti-pwa
@@ -50,43 +50,43 @@ The Android app (`TerseSquirrel/bluetti-android`, GPL-2.0-or-later) is the refer
 ### F0 · Cross-cutting
 Why: the app is a faithful, installable, offline-capable port that keeps its licenses and sends nothing anywhere.
 
-- [ ] ISC-1: `bun test` passes with every Android protocol test ported.
-- [ ] ISC-2: `bun run build` writes a `dist/` with index.html, the bundle, manifest and service worker.
+- [x] ISC-1: `bun test` passes with every Android protocol test ported.
+- [x] ISC-2: `bun run build` writes a `dist/` with index.html, the bundle, manifest and service worker.
 - [ ] ISC-3: The manifest is valid with 192 and 512 px icons, and the service worker caches the app shell for offline loads.
-- [ ] ISC-4: LICENSE (GPL-2.0) and NOTICE ship in the repo, and the Licenses screen shows both.
-- [ ] ISC-5: Anti: the built bundle contains no fetch or XHR to any other origin.
+- [x] ISC-4: LICENSE (GPL-2.0) and NOTICE ship in the repo, and the Licenses screen shows both.
+- [x] ISC-5: Anti: the built bundle contains no fetch or XHR to any other origin.
 
 ### F1 · Protocol
 Why: the station speaks exactly what the Android app speaks, byte for byte.
 
-- [ ] ISC-6: Modbus frames and CRCs match the Android vectors (read 102+1, 140+7, write 2012=0).
-- [ ] ISC-7: The challenge step derives the same key, IV and reply as the Python vectors.
-- [ ] ISC-8: AES frames match the Python vectors and seeded frames round-trip.
-- [ ] ISC-9: A peer public key signed by the Python test key verifies, and our reply verifies against the L1 public key.
-- [ ] ISC-10: All 32 models build, each with `total_battery_percent`, and every planned read is 1–32 registers.
-- [ ] ISC-11: Model names, display names, capacities, Elite 200 V2 reads and register parsing match the Android tests.
-- [ ] ISC-12: ETA, power, minutes, enum and value formatting match the Android tests.
-- [ ] ISC-13: History keeps raw samples for an hour, minute averages for 24 h, and persists across reloads.
+- [x] ISC-6: Modbus frames and CRCs match the Android vectors (read 102+1, 140+7, write 2012=0).
+- [x] ISC-7: The challenge step derives the same key, IV and reply as the Python vectors.
+- [x] ISC-8: AES frames match the Python vectors and seeded frames round-trip.
+- [x] ISC-9: A peer public key signed by the Python test key verifies, and our reply verifies against the L1 public key.
+- [x] ISC-10: All 32 models build, each with `total_battery_percent`, and every planned read is 1–32 registers.
+- [x] ISC-11: Model names, display names, capacities, Elite 200 V2 reads and register parsing match the Android tests.
+- [x] ISC-12: ETA, power, minutes, enum and value formatting match the Android tests.
+- [x] ISC-13: History keeps raw samples for an hour, minute averages for 24 h, and persists across reloads.
 
 ### F2 · Connection
 Why: one tap connects to the station and keeps it connected while the tab is open.
 Reach: / → button "Choose station"
 
-- [ ] ISC-14: The client reads and writes against a simulated plain station.
-- [ ] ISC-15: The client detects encryption from the challenge, completes the handshake, and reads and writes against a simulated encrypted station.
-- [ ] ISC-16: A wrong station signing key fails with "handshake failed".
+- [x] ISC-14: The client reads and writes against a simulated plain station.
+- [x] ISC-15: The client detects encryption from the challenge, completes the handshake, and reads and writes against a simulated encrypted station.
+- [x] ISC-16: A wrong station signing key fails with "handshake failed".
 - [ ] ISC-17: The monitor polls at the set interval and reconnects with backoff after the link drops.
-- [ ] ISC-18: A browser without Web Bluetooth shows a page explaining which browsers work, and no broken controls.
+- [x] ISC-18: A browser without Web Bluetooth shows a page explaining which browsers work, and no broken controls.
 
 ### F3 · Dashboard
 Why: the first screen shows battery, power flow, history and output switches as the Android app does.
 Reach: / → header "Bluetti"
 
-- [ ] ISC-19: The power-flow diagram draws four nodes, animated flow dots and the battery gauge with time to full or empty.
+- [x] ISC-19: The power-flow diagram draws four nodes, animated flow dots and the battery gauge with time to full or empty.
 - [ ] ISC-20: The history chart switches between 15 min, 1 h and 24 h and shows values at a touched point.
 - [ ] ISC-21: AC mode and charging mode rows appear when the station reports them.
 - [ ] ISC-22: Turning an output off asks first; switches are disabled while not connected or pending.
-- [ ] ISC-23: The footer shows the connection dot and "Updated N s ago".
+- [x] ISC-23: The footer shows the connection dot and "Updated N s ago".
 - [ ] ISC-24: The ⋮ menu offers Refresh now and Disconnect/Stop.
 - [ ] ISC-25: The dashboard in demo mode looks like the Android screenshots in light and dark at phone width.
 
@@ -94,11 +94,11 @@ Reach: / → header "Bluetti"
 Why: every Android settings and advanced screen exists, with background monitoring greyed out.
 Reach: / → button "Settings"
 
-- [ ] ISC-26: Settings shows the saved station with Forget, Choose station, update interval (1–300 s) and Connect on start.
-- [ ] ISC-27: The Background section is greyed out and says browsers can't keep watching after the tab closes.
-- [ ] ISC-28: Details lists every reported field, sorted, formatted like Android.
+- [x] ISC-26: Settings shows the saved station with Forget, Choose station, update interval (1–300 s) and Connect on start.
+- [x] ISC-27: The Background section is greyed out and says browsers can't keep watching after the tab closes.
+- [x] ISC-28: Details lists every reported field, sorted, formatted like Android.
 - [ ] ISC-29: Registers reads raw registers (start 0–65535, count 1–64) into a Register/Decimal/Hex/ASCII table.
-- [ ] ISC-30: Log shows connection and Bluetooth traffic with a Copy button.
+- [x] ISC-30: Log shows connection and Bluetooth traffic with a Copy button.
 
 ## Test Strategy
 
@@ -140,7 +140,7 @@ Reach: / → button "Settings"
 ```yaml
 launch: bun run build && bun run serve   # serves dist/ on http://localhost:8091
 ready: curl -sf http://localhost:8091/ >/dev/null
-drive: ~/.local/bin/headless-chrome --hide-scrollbars --window-size=400,940 --screenshot=OUT.png "http://localhost:8091/#demo"
+drive: ~/.local/bin/headless-chrome --hide-scrollbars --window-size=400,940 --screenshot=OUT.png "http://localhost:8091/?demo"
 evidence: evidence/
 surface: web
 ```
@@ -151,3 +151,9 @@ surface: web
 - 2026-12-13: Android's scan list becomes the browser's device chooser; Web Bluetooth has no open scan.
 - 2026-12-13: Colours come from the Android ScreenshotTest's fixed light and dark schemes, since a browser has no dynamic colour.
 - 2026-12-13: A `#demo` simulated station is added (not in Android) so the app can be seen and tested without hardware.
+- 2026-12-13: Demo mode moved from `#demo` to `?demo`, since the hash routes screens (`?demo#settings`). It runs the real client and monitor through the full encrypted handshake against FakeStation.
+- 2026-12-13: Fonts fall back to the system sans where Roboto is missing; on this box the long title ellipsizes ("Bluetti Elite 200 …"), on Android Chrome Roboto fits it like the Android app.
+
+## Status
+
+- 2026-12-13: 22/30 proven by `bun test` (26 pass) and screenshots in `evidence/`. Open: offline load in a real browser (3), connect backoff test (17), chart range/touch (20), AC mode row (21), off-confirm dialog (22), ⋮ menu (24), acceptance against the Android screenshots by a fresh reviewer (25), a register read rendered (29), and a real station over Web Bluetooth.
