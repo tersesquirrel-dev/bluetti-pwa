@@ -1,6 +1,6 @@
 ---
 phase: climbing
-progress: 23/32
+progress: 24/33
 name: "Bluetti PWA"
 task: "Port Bluetti Monitor for Android to a PWA"
 slug: bluetti-pwa
@@ -56,6 +56,7 @@ Why: the app is a faithful, installable, offline-capable port that keeps its lic
 - [x] ISC-4: LICENSE (GPL-2.0) and NOTICE ship in the repo, and the Licenses screen shows both.
 - [x] ISC-5: Anti: the built bundle contains no fetch or XHR to any other origin.
 - [x] ISC-31: Every push to master runs the tests, builds, and deploys to https://tersesquirrel-dev.github.io/bluetti-pwa/ (HTTP redirects to HTTPS).
+- [x] ISC-33: When a new version takes over an open page, an "Update ready · Reload" bar appears; Reload loads the new version. Nothing reloads by itself, so the Bluetooth link is never dropped unasked.
 
 ### F1 · Protocol
 Why: the station speaks exactly what the Android app speaks, byte for byte.
@@ -112,6 +113,7 @@ Reach: / → button "Settings"
 | ISC-4 | bash | license files and screen | exit 0 | test -f LICENSE && test -f NOTICE && rg -q "Open-source licenses" src |
 | ISC-5 | bun-test | no foreign origins in bundle | pass | bun test test/pwa.test.ts |
 | ISC-31 | bash | live site over https | exit 0 | curl -sf -o /dev/null https://tersesquirrel-dev.github.io/bluetti-pwa/ && curl -sI http://tersesquirrel-dev.github.io/bluetti-pwa/ \| grep -q "301" |
+| ISC-33 | bash | update bar in a real browser | exit 0 | bun run build && bun serve.ts 8091 & bun tools/update-check.ts ~/.local/bin/headless-chrome "http://localhost:8091/?demo" dist/sw.js |
 | ISC-6 | bun-test | frames | pass | bun test test/core.test.ts |
 | ISC-7 | bun-test | challenge vectors | pass | bun test test/encryption.test.ts |
 | ISC-8 | bun-test | AES vectors | pass | bun test test/encryption.test.ts |
@@ -160,6 +162,7 @@ surface: web
 - 2026-12-13: Repo made public and served on GitHub Pages over HTTPS, at the principal's request ("make the repo public and setup a github pages with https").
 - 2026-12-13: Reconnect after restart (ERR-20261213-070234-bbbc; principal: "won't connect automatically after the app is shutdown and restarted"). Cause: a new page has no BluetoothDevice; only getDevices() returns earlier grants, and whether it is on by default in current Chrome is unconfirmed. Fix: getDevices + watchAdvertisements when available, else a one-tap Connect that opens the chooser.
 - 2026-12-13: Version bumped to 0.1.1 (principal: "bump the version so I can make sure I have the newest code"); Settings → About shows it, so the installed app can be checked for the reconnect fix (ISC-32).
+- 2026-12-13: Update-ready bar with Reload (principal: "do the tap to reload thing", after asking whether the PWA auto-updates); version 0.1.2. A reload is offered, never forced, because it drops the Bluetooth link. The app also checks for updates when it comes to the front and hourly.
 
 ## Status
 

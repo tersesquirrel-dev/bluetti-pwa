@@ -514,6 +514,42 @@ class Dashboard {
   }
 }
 
+// ------------------------------------------------------------------ updates
+
+/**
+ * The service worker caches each new version in the background and takes over at once
+ * (skipWaiting + claim), but the open page keeps running the code it loaded. When a new
+ * worker takes over a page that already had one, offer a reload instead of forcing it:
+ * reloading drops the Bluetooth connection.
+ */
+function watchForUpdates() {
+  const sw = navigator.serviceWorker;
+  const hadController = !!sw.controller;
+  sw.register("sw.js")
+    .then((reg) => {
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") check();
+      });
+      setInterval(check, 60 * 60 * 1000);
+    })
+    .catch(() => {});
+  sw.addEventListener("controllerchange", () => {
+    if (hadController) showUpdateBar();
+  });
+}
+
+function showUpdateBar() {
+  if (document.getElementById("update-bar")) return;
+  const bar = document.createElement("div");
+  bar.id = "update-bar";
+  bar.className = "update-bar";
+  bar.setAttribute("role", "status");
+  bar.innerHTML = `<span>Update ready</span><button class="btn text" id="update-reload">Reload</button>`;
+  bar.querySelector("button")!.addEventListener("click", () => location.reload());
+  document.body.append(bar);
+}
+
 // ------------------------------------------------------------------ routing
 
 function boot() {
@@ -546,9 +582,7 @@ function boot() {
   route();
   app.start();
 
-  if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  }
+  if ("serviceWorker" in navigator && location.protocol !== "file:") watchForUpdates();
 }
 
 if (typeof document !== "undefined") boot();

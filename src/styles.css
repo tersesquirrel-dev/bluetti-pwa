@@ -182,3 +182,9 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
 .spinner { width: 20px; height: 20px; border: 2px solid var(--faint); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } * { transition: none !important; } }
+.update-bar {
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 10;
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 16px; border-radius: 8px;
+  white-space: nowrap; background: var(--on-surface); color: var(--bg); font-size: 14px; box-shadow: 0 3px 12px rgb(0 0 0 / 0.25);
+}
+.update-bar .btn.text { color: var(--secondary-container); }
