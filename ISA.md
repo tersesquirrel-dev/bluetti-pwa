@@ -162,7 +162,7 @@ surface: web
 - 2026-12-13: Repo made public and served on GitHub Pages over HTTPS, at the principal's request ("make the repo public and setup a github pages with https").
 - 2026-12-13: Reconnect after restart (ERR-20261213-070234-bbbc; principal: "won't connect automatically after the app is shutdown and restarted"). Cause: a new page has no BluetoothDevice; only getDevices() returns earlier grants, and whether it is on by default in current Chrome is unconfirmed. Fix: getDevices + watchAdvertisements when available, else a one-tap Connect that opens the chooser.
 - 2026-12-13: Version bumped to 0.1.1 (principal: "bump the version so I can make sure I have the newest code"); Settings → About shows it, so the installed app can be checked for the reconnect fix (ISC-32).
-- 2026-12-13: Update-ready bar with Reload (principal: "do the tap to reload thing", after asking whether the PWA auto-updates); version 0.1.2. A reload is offered, never forced, because it drops the Bluetooth link. The app also checks for updates when it comes to the front and hourly.
+- 2026-12-13: Update-ready bar with Reload (ERR-20261213-071016-fa1d; principal: "do the tap to reload thing", after asking whether the PWA auto-updates); version 0.1.2. A reload is offered, never forced, because it drops the Bluetooth link. The app also checks for updates when it comes to the front and hourly.
 
 ## Status
 
