@@ -1,6 +1,6 @@
 ---
 phase: climbing
-progress: 23/31
+progress: 23/32
 name: "Bluetti PWA"
 task: "Port Bluetti Monitor for Android to a PWA"
 slug: bluetti-pwa
@@ -77,6 +77,7 @@ Reach: / → button "Choose station"
 - [x] ISC-15: The client detects encryption from the challenge, completes the handshake, and reads and writes against a simulated encrypted station.
 - [x] ISC-16: A wrong station signing key fails with "handshake failed".
 - [ ] ISC-17: The monitor polls at the set interval and reconnects with backoff after the link drops.
+- [ ] ISC-32: After the app is closed and reopened, it reconnects to the saved station with no chooser where the browser keeps the permission (getDevices); otherwise the dashboard offers one Connect tap, and the Log says which path ran.
 - [x] ISC-18: A browser without Web Bluetooth shows a page explaining which browsers work, and no broken controls.
 
 ### F3 · Dashboard
@@ -123,6 +124,7 @@ Reach: / → button "Settings"
 | ISC-15 | bun-test | encrypted station | pass | bun test test/client.test.ts |
 | ISC-16 | bun-test | wrong key | pass | bun test test/client.test.ts |
 | ISC-17 | bun-test | poll and reconnect | pass | bun test test/monitor.test.ts |
+| ISC-32 | manual | reopen the installed app beside a real station | reconnects, or one Connect tap | Chrome on Android, Log screen |
 | ISC-18 | screenshot | unsupported page renders | looks right | headless-chrome screenshot of dist without Web Bluetooth |
 | ISC-19 | screenshot | power flow in demo | matches reference | headless-chrome screenshot #demo |
 | ISC-20 | screenshot | chart ranges and hover | matches reference | headless-chrome screenshot #demo |
@@ -156,6 +158,7 @@ surface: web
 - 2026-12-13: Demo mode moved from `#demo` to `?demo`, since the hash routes screens (`?demo#settings`). It runs the real client and monitor through the full encrypted handshake against FakeStation.
 - 2026-12-13: Fonts fall back to the system sans where Roboto is missing; on this box the long title ellipsizes ("Bluetti Elite 200 …"), on Android Chrome Roboto fits it like the Android app.
 - 2026-12-13: Repo made public and served on GitHub Pages over HTTPS, at the principal's request ("make the repo public and setup a github pages with https").
+- 2026-12-13: Reconnect after restart (principal: "won't connect automatically after the app is shutdown and restarted"). Cause: a new page has no BluetoothDevice; only getDevices() returns earlier grants, and whether it is on by default in current Chrome is unconfirmed. Fix: getDevices + watchAdvertisements when available, else a one-tap Connect that opens the chooser.
 
 ## Status
 

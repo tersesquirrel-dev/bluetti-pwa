@@ -265,7 +265,7 @@ export class StationMonitor {
       const transport = await this.transportFor(station);
       if (!this.live(gen)) return;
       if (!transport) {
-        this.setState("ERROR", "Can't reach your station. Tap Choose station and pick it again.");
+        this.setState("ERROR", "Tap Connect to reconnect to your station.");
         this.set({ wantConnected: false });
         return;
       }

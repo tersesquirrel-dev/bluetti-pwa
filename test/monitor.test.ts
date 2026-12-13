@@ -77,6 +77,6 @@ describe("monitor", () => {
     const gone = new StationMonitor({ transportFor: async () => null });
     await gone.connect(station);
     await until(gone, (s) => s.status.state === "ERROR");
-    expect(gone.state.status.message).toContain("Choose station");
+    expect(gone.state.status.message).toContain("Tap Connect");
   });
 });

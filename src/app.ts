@@ -97,13 +97,46 @@ export class App {
 
   private async transportFor(station: FoundStation): Promise<StationTransport | null> {
     if (this.demo) return (await this.demoLink!).station;
-    let device = this.devices.get(station.id);
-    if (!device && navigator.bluetooth.getDevices) {
-      // Chrome remembers stations the person allowed before, so a reload can reconnect without asking.
-      device = (await navigator.bluetooth.getDevices().catch(() => [])).find((d) => d.id === station.id);
-      if (device) this.devices.set(device.id, device);
+    const device = await this.knownDevice(station);
+    if (!device) return null;
+    await waitForAdvert(device, (m) => this.monitor.log(m));
+    return new WebBluetoothTransport(device);
+  }
+
+  /**
+   * The station as a device this page may use without the chooser: picked in this visit,
+   * or remembered by the browser from an earlier visit (getDevices). Null when the
+   * browser didn't keep the permission, so the person must tap Connect.
+   */
+  private async knownDevice(station: FoundStation): Promise<BluetoothDevice | null> {
+    const known = this.devices.get(station.id);
+    if (known) return known;
+    if (!navigator.bluetooth.getDevices) {
+      this.monitor.log("This browser doesn't remember Bluetooth stations between visits (no getDevices); tap Connect");
+      return null;
     }
-    return device ? new WebBluetoothTransport(device) : null;
+    let all: BluetoothDevice[] = [];
+    try {
+      all = await navigator.bluetooth.getDevices();
+    } catch (e) {
+      this.monitor.log(`getDevices failed: ${(e as Error).message}`);
+    }
+    const device = all.find((d) => d.id === station.id) ?? all.find((d) => d.name === station.name) ?? null;
+    if (!device) {
+      this.monitor.log(`The browser didn't keep permission for ${station.name} (${all.length} remembered); tap Connect`);
+      return null;
+    }
+    this.monitor.log(`Browser remembered ${device.name ?? station.name}`);
+    this.devices.set(station.id, device);
+    return device;
+  }
+
+  /** Connect to the saved station: silently when the browser allows it, else through the chooser (needs a tap). */
+  async reconnect() {
+    const saved = this.demo ? DEMO_STATION : this.prefs.station;
+    if (!saved) return this.chooseStation();
+    if (this.demo || (await this.knownDevice(saved))) return this.monitor.connect(saved);
+    return this.chooseStation();
   }
 
   /** First start: connect to the saved station when allowed. */
@@ -141,11 +174,12 @@ export class App {
     }
     this.devices.set(device.id, device);
     const saved = this.prefs.station;
+    const same = saved && (saved.id === device.id || saved.name === device.name);
     this.useStation({
       id: device.id,
       name: device.name ?? model,
       model,
-      encrypted: saved?.id === device.id ? saved.encrypted : null,
+      encrypted: same ? saved!.encrypted : null,
     });
   }
 
@@ -164,7 +198,7 @@ export class App {
   refresh() {
     const saved = this.demo ? DEMO_STATION : this.prefs.station;
     if (this.state.status.state === "CONNECTED") this.monitor.pollNow();
-    else if (saved) this.monitor.connect(saved);
+    else if (saved) this.reconnect();
   }
 
   setInterval(seconds: number) {
@@ -185,6 +219,35 @@ export class App {
 
   saveHistory() {
     if (!this.demo) this.history.save();
+  }
+}
+
+/**
+ * Wait until a remembered station is advertising, where the browser supports it: Chrome
+ * may refuse a GATT connect to a device it hasn't seen since it started. Best effort.
+ */
+async function waitForAdvert(device: BluetoothDevice, log: (m: string) => void, ms = 10_000): Promise<void> {
+  if (typeof device.watchAdvertisements !== "function" || device.gatt?.connected) return;
+  const abort = new AbortController();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const t = setTimeout(() => {
+        log("No advertisement seen; trying to connect anyway");
+        resolve();
+      }, ms);
+      device.addEventListener("advertisementreceived", () => {
+        clearTimeout(t);
+        resolve();
+      }, { once: true });
+      device.watchAdvertisements({ signal: abort.signal }).catch((e: Error) => {
+        clearTimeout(t);
+        reject(e);
+      });
+    });
+  } catch (e) {
+    log(`watchAdvertisements unavailable: ${(e as Error).message}`);
+  } finally {
+    abort.abort();
   }
 }
 
@@ -367,14 +430,13 @@ class Dashboard {
         <div class="hint" style="font-size:14px;line-height:20px">${esc(text)}</div>
         <div class="gap8"></div>
         <div class="row" style="padding:0">
-          <button class="btn" id="choose">Choose station</button>
-          ${saved ? `<button class="btn text" id="reconnect">Connect</button>` : ""}
+          ${saved ? `<button class="btn" id="reconnect">Connect</button><button class="btn text" id="choose">Choose another</button>` : `<button class="btn" id="choose">Choose station</button>`}
         </div>
       </div>`;
     }
     if (notice.innerHTML !== html) {
       notice.innerHTML = html;
-      notice.querySelector("#reconnect")?.addEventListener("click", () => app.refresh());
+      notice.querySelector("#reconnect")?.addEventListener("click", () => app.reconnect());
     }
 
     this.root.querySelectorAll<HTMLButtonElement>("[data-range]").forEach((b) =>
