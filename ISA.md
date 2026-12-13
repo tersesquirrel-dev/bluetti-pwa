@@ -158,7 +158,7 @@ surface: web
 - 2026-12-13: Demo mode moved from `#demo` to `?demo`, since the hash routes screens (`?demo#settings`). It runs the real client and monitor through the full encrypted handshake against FakeStation.
 - 2026-12-13: Fonts fall back to the system sans where Roboto is missing; on this box the long title ellipsizes ("Bluetti Elite 200 …"), on Android Chrome Roboto fits it like the Android app.
 - 2026-12-13: Repo made public and served on GitHub Pages over HTTPS, at the principal's request ("make the repo public and setup a github pages with https").
-- 2026-12-13: Reconnect after restart (principal: "won't connect automatically after the app is shutdown and restarted"). Cause: a new page has no BluetoothDevice; only getDevices() returns earlier grants, and whether it is on by default in current Chrome is unconfirmed. Fix: getDevices + watchAdvertisements when available, else a one-tap Connect that opens the chooser.
+- 2026-12-13: Reconnect after restart (ERR-20261213-070234-bbbc; principal: "won't connect automatically after the app is shutdown and restarted"). Cause: a new page has no BluetoothDevice; only getDevices() returns earlier grants, and whether it is on by default in current Chrome is unconfirmed. Fix: getDevices + watchAdvertisements when available, else a one-tap Connect that opens the chooser.
 
 ## Status
 
