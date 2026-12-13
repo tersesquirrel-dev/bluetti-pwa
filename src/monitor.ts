@@ -3,6 +3,7 @@
  * Android app's StationMonitor.kt). The UI subscribes to its state and calls its methods.
  */
 import { StationClient, StationError, type StationTransport } from "./protocol/client";
+import type { BluettiEncryption } from "./protocol/encryption";
 import { type DeviceProfile, Devices } from "./protocol/devices";
 import type { FieldValue } from "./protocol/fields";
 import { planReads, Reading, STATIC_FIELDS } from "./protocol/reading";
@@ -58,6 +59,8 @@ export interface MonitorOptions {
   /** Pause before reconnecting after the link drops (ms). */
   reconnectDelayMs?: number;
   challengeWaitMs?: number;
+  /** Only for simulated stations, which sign with their own key. */
+  encryptionFactory?: () => BluettiEncryption;
   onWrite?: (w: WriteResult) => void;
 }
 
@@ -72,6 +75,7 @@ export class StationMonitor {
   private readonly firstBackoffMs: number;
   private readonly reconnectDelayMs: number;
   private readonly challengeWaitMs: number | undefined;
+  private readonly encryptionFactory: (() => BluettiEncryption) | undefined;
   private readonly onWrite: (w: WriteResult) => void;
 
   private s: MonitorState = {
@@ -100,6 +104,7 @@ export class StationMonitor {
     this.firstBackoffMs = o.firstBackoffMs ?? 3000;
     this.reconnectDelayMs = o.reconnectDelayMs ?? 2000;
     this.challengeWaitMs = o.challengeWaitMs;
+    this.encryptionFactory = o.encryptionFactory;
     this.onWrite = o.onWrite ?? (() => {});
   }
 
@@ -269,6 +274,7 @@ export class StationMonitor {
         onDisconnect: () => this.pollNow(),
         log: (m) => this.log(m),
         challengeWaitMs: this.challengeWaitMs,
+        encryptionFactory: this.encryptionFactory,
       });
       try {
         await c.connect();

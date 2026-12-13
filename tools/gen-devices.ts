@@ -71,3 +71,4 @@ for (let i = 0; i < blocks.length; i += 2) {
 }
 out.push("};");
 console.log(out.join("\n"));
+export {};
